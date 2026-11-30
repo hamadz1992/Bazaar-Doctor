@@ -1,0 +1,41 @@
+{
+  "name": "bazaar-doctor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone Bazaar diagnostic and support utility",
+  "main": "electron/main.cjs",
+  "devDependencies": {
+    "electron": "43.2.0",
+    "electron-builder": "26.15.3"
+  },
+  "build": {
+    "appId": "com.belma3qoul.bazaar.doctor",
+    "productName": "Bazaar Doctor",
+    "directories": {
+      "output": "../release-doctor"
+    },
+    "files": [
+      "electron/**/*",
+      "ui/**/*",
+      "package.json"
+    ],
+   "win": {
+  "target": "nsis",
+  "artifactName": "Bazaar-Doctor-Setup-${version}.${ext}",
+  "icon": "build/icon.ico"
+},
+"nsis": {
+  "oneClick": false,
+  "perMachine": false,
+  "allowToChangeInstallationDirectory": true,
+  "createDesktopShortcut": true,
+  "createStartMenuShortcut": true,
+  "shortcutName": "Bazaar Doctor"
+},
+    "asar": true,
+    "electronDist": "../node_modules/electron/dist"
+  },
+  "allowScripts": {
+    "electron-winstaller@5.4.0": true
+  }
+}

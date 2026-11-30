@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bazaar Doctor</title>
+<style>
+:root{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#102b4d;background:#edf3fc;font-synthesis:none}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#edf3fc}
+body{font-size:13px}
+.appbar{height:72px;background:linear-gradient(105deg,#0c2850 0%,#123d70 55%,#174f83 100%);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px;box-shadow:0 3px 12px #09284a35}
+.brand{display:flex;align-items:center;gap:12px}.brand-logo{width:48px;height:48px;object-fit:contain;border-radius:12px;filter:drop-shadow(0 3px 7px #001c4538)}
+.brand h1{font-size:22px;margin:0;font-weight:750;letter-spacing:-.3px}.brand p{margin:3px 0 0;font-size:11px;color:#d2e4f7}
+.version{background:linear-gradient(90deg,#0784df,#075ec2);color:#fff;padding:7px 16px;border-radius:20px;font-size:12px;font-weight:700;box-shadow:0 2px 6px #031f4438}
+main{max-width:1580px;margin:auto;padding:18px 22px 26px}
+.projectbar{display:grid;grid-template-columns:minmax(250px,1fr) auto;gap:13px;align-items:center;margin-bottom:13px}
+.project{background:linear-gradient(105deg,#fff,#f8fbff);border:1px solid #cbdcf0;border-radius:9px;padding:6px 12px;min-width:0;min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 2px 6px #123a650d}
+.project strong{display:block;flex:0 0 auto;font-size:11px;line-height:1.2;margin:0;color:#153a64;white-space:nowrap}.project span{display:block;min-width:0;font-size:11px;line-height:1.2;color:#657d9b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left}
+.actions{display:flex;gap:8px;align-items:center}
+button{border:1px solid #c4d5e9;border-radius:9px;padding:10px 15px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;background:linear-gradient(#fff,#f3f7fc);color:#173b65;box-shadow:0 2px 4px #17385e12;transition:all .15s;white-space:nowrap}
+button:hover{transform:translateY(-1px);box-shadow:0 4px 9px #17385e18;background:#fff}
+button:disabled{opacity:.55;cursor:wait;transform:none}
+.primary{background:linear-gradient(105deg,#087ed1,#0759bd);border-color:#086cc4;color:#fff;box-shadow:0 3px 8px #0759bd30}
+.primary:hover{background:linear-gradient(105deg,#0874c2,#064fa8)}
+.danger{background:#fff0ed;color:#a53b12}.success{background:linear-gradient(#ecfff3,#dff6e8);color:#176b3a;border-color:#c7e9d3}
+.navtabs{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:7px;background:#fff;border:1px solid #d5e2f1;border-radius:11px;margin-bottom:16px;box-shadow:0 3px 9px #153b650b}
+.navtab{border:0;background:transparent;padding:10px 16px;color:#607894;border-radius:8px;font-size:12px;box-shadow:none}
+.navtab:hover{background:#f2f7fd;transform:none;box-shadow:none}
+.navtab.active{background:linear-gradient(105deg,#e7f3ff,#dcecff);color:#075ca8;font-weight:750;box-shadow:inset 0 0 0 1px #c7def7}
+.page{display:none;animation:fade .16s ease}.page.active{display:block}
+@keyframes fade{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}
+.page-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:3px 1px 14px}
+.page-title h2{font-size:20px;margin:0;color:#123d69;font-weight:750}.page-title p{font-size:12px;color:#7187a2;margin:5px 0 0}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:14px}
+.metric{border:1px solid #d7e4f2;border-radius:13px;padding:13px 16px;min-height:82px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 10px #173b650e}
+.metric small{font-size:12px;font-weight:600}.metric strong{font-size:29px;line-height:1}
+.metric.red{background:linear-gradient(115deg,#fff1f1,#ffe1e4);color:#b92828;border-color:#f2d3d7}
+.metric.amber{background:linear-gradient(115deg,#fff8e9,#ffedca);color:#a96808;border-color:#f0dfbd}
+.metric.green{background:linear-gradient(115deg,#effcf3,#dcf5e5);color:#16803b;border-color:#ccebd6}
+.metric.blue{background:linear-gradient(115deg,#eef7ff,#dceeff);color:#124d91;border-color:#cfe1f4}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;align-items:start}
+.panel{background:linear-gradient(145deg,#fff,#fbfdff);border:1px solid #d4e1ef;border-radius:13px;padding:15px;min-width:0;box-shadow:0 4px 12px #12395e10;margin-bottom:13px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #e5edf6}
+h3{font-size:15px;margin:0;color:#153b65;font-weight:750}.sub{font-size:11px;color:#8294aa}
+.modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.module{border:1px solid #dbe6f2;border-radius:10px;padding:11px 12px;background:linear-gradient(145deg,#fff,#f6faff);min-height:72px;min-width:0;box-shadow:0 2px 5px #17395e08}
+.module h3{font-size:12px;margin:0 0 7px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.module p{font-size:11px;color:#71849d;margin:0;line-height:1.55;overflow-wrap:anywhere}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;font-size:10px;white-space:nowrap;background:#edf2f7;color:#536477;font-weight:600}
+.pill.ok{background:#e4f7eb;color:#16743d}.pill.bad{background:#ffebeb;color:#b42318}.pill.warn{background:#fff2d9;color:#946000}
+.findings{display:grid;gap:9px}
+.finding{border:1px solid #e0e8f2;border-right:4px solid #d49a35;border-radius:10px;padding:12px 13px;background:#fff;box-shadow:0 2px 5px #17395e08}
+.finding.error{border-right-color:#d33c36;background:linear-gradient(100deg,#fff,#fff9f9)}.finding.info{border-right-color:#4e91c7}
+.finding-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.finding h3{font-size:13px}
+.finding p{font-size:11px;line-height:1.65;color:#5f738d;margin:7px 0}.finding .recommend{color:#315b80}
+.finding-actions{display:flex;gap:7px;flex-wrap:wrap}.finding-actions button{padding:7px 11px;font-size:11px}
+#log{background:linear-gradient(120deg,#101d30,#172a41);color:#e1f0fb;border-radius:10px;padding:14px;min-height:190px;max-height:380px;overflow:auto;white-space:pre-wrap;direction:ltr;text-align:left;font:11px/1.75 Consolas,monospace;border:1px solid #223b58}
+.empty{padding:20px;text-align:center;color:#71849c;font-size:12px;background:#f8fbff;border:1px dashed #c9d8e9;border-radius:9px}
+.note{font-size:11px;color:#71849a;line-height:1.7;margin:10px 0 0}
+.info-list{display:grid;gap:9px}.info-row{display:flex;justify-content:space-between;gap:12px;padding:12px;border:1px solid #e0e9f3;border-radius:9px;background:#f9fbfe;font-size:12px}.info-row span:first-child{color:#71849a}.info-row span:last-child{font-weight:650;overflow-wrap:anywhere;color:#25496f}
+footer{text-align:center;color:#8b9bad;font-size:11px;padding:15px 0 0}
+@media(max-width:900px){main{padding:13px}.grid2{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.appbar{padding:0 13px;height:64px}.brand h1{font-size:18px}.brand-logo{width:40px;height:40px}.projectbar{grid-template-columns:1fr}.actions{display:grid;grid-template-columns:repeat(4,1fr)}.actions button{white-space:normal;padding:9px 5px}.navtabs{gap:2px}.navtab{padding:9px 11px}.modules{grid-template-columns:1fr}.metrics{gap:7px}.metric{padding:10px;min-height:68px}.metric strong{font-size:24px}}
+
+/* KPI cards: reduced height */
+.metrics{gap:8px;margin-bottom:10px}
+.metric{
+  min-height:48px !important;
+  height:48px;
+  padding:6px 11px !important;
+  border-radius:9px;
+  gap:7px;
+}
+.metric small{font-size:10px;line-height:1.2;white-space:nowrap}
+.metric strong{font-size:18px;line-height:1;white-space:nowrap}
+@media(max-width:560px){
+  .metric{min-height:44px !important;height:44px;padding:5px 8px !important}
+  .metric small{font-size:9px}
+  .metric strong{font-size:16px}
+}
+
+
+/* Typography refinement: compact section titles and labels */
+.page-title h2{font-size:15px !important;line-height:1.25}
+.page-title p{font-size:10px !important;line-height:1.4;margin-top:3px}
+.panel-head h3{font-size:12px}
+.metric small{font-size:9px}
+.metric strong{font-size:17px}
+.module h3{font-size:10px}
+.module p,.finding p{font-size:9px;line-height:1.45}
+.finding h3{font-size:10px}
+.sub,.note{font-size:9px}
+.navtab{font-size:10px;padding:8px 12px}
+button{font-size:10px}
+@media(max-width:560px){
+ .page-title h2{font-size:14px !important}
+ .page-title p{font-size:9px !important}
+ .panel-head h3,.finding h3,.module h3{font-size:10px}
+ .module p,.finding p,.sub,.note{font-size:9px}
+}
+
+
+/* Compact application header */
+.appbar{
+  height:48px !important;
+  min-height:48px;
+  padding:0 16px !important;
+  box-shadow:0 1px 5px #102e5218;
+}
+.brand{gap:8px}
+.brand-mark{
+  width:28px !important;
+  height:28px !important;
+  border-radius:8px;
+  font-size:14px !important;
+}
+.brand h1{font-size:15px !important;line-height:1.1;margin:0}
+.brand p{font-size:9px !important;line-height:1.2;margin:2px 0 0}
+.version{font-size:9px !important;padding:4px 9px !important}
+@media(max-width:560px){
+  .appbar{height:44px !important;min-height:44px;padding:0 10px !important}
+  .brand-logo{width:30px !important;height:30px !important}
+  .brand h1{font-size:13px !important}
+  .brand p{font-size:8px !important}
+  .version{font-size:8px !important;padding:3px 7px !important}
+}
+
+
+/* Bazaar Doctor premium desktop redesign */
+:root{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#102d56;background:#eaf2fc}
+html,body{min-height:100%;background:#eaf2fc}
+body{font-size:14px;background:radial-gradient(ellipse at 25% 0%,#f7fbff 0,#eaf2fc 58%,#e4eefb 100%)}
+.appbar{height:64px!important;min-height:64px;padding:0 24px!important;background:linear-gradient(105deg,#082c59,#064b91 68%,#075eae)!important;box-shadow:0 2px 12px #062a5530;position:relative;z-index:2}
+.brand{gap:11px}.brand-logo{width:39px!important;height:39px!important;border-radius:10px}.brand h1{font-size:19px!important}.brand p{font-size:10px!important;color:#c7def7!important}
+.top-status{display:flex;align-items:center;gap:14px}.version{font-size:10px!important;padding:6px 12px!important}.connection{color:#d8ecff;font-size:11px;display:flex;align-items:center;gap:7px}.connection i{width:7px;height:7px;border-radius:50%;background:#21d37a;box-shadow:0 0 0 4px #21d37a25}
+.app-shell{display:grid;grid-template-columns:minmax(0,1fr) 270px;direction:ltr;min-height:calc(100vh - 64px)}
+.content{direction:rtl;min-width:0;max-width:none;width:100%;margin:0;padding:22px 24px 28px;overflow:hidden}
+.sidebar{direction:rtl;grid-column:2;grid-row:1;background:linear-gradient(180deg,#082b55,#061f42 100%);color:#fff;padding:25px 16px 18px;display:flex;flex-direction:column;min-height:calc(100vh - 64px);box-shadow:-5px 0 18px #08294b12}
+.side-brand{display:flex;align-items:center;gap:11px;padding:0 9px 25px;border-bottom:1px solid #ffffff18}.side-brand img{width:43px;height:43px;object-fit:contain;border-radius:10px}.side-brand strong{display:block;font-size:15px}.side-brand small{display:block;color:#9bb9dc;font-size:10px;margin-top:4px}.side-caption{font-size:10px;color:#8eadd2;padding:24px 13px 10px;font-weight:700}
+.navtabs{display:flex;flex-direction:column;gap:7px;overflow:visible;padding:0;background:transparent;border:0;border-radius:0;margin:0;box-shadow:none}
+.navtab{width:100%;display:flex;align-items:center;gap:13px;text-align:right;padding:13px 14px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#e2efff!important;font-size:12px!important;font-weight:600;box-shadow:none!important;transition:background .16s,color .16s}
+.navtab:hover{background:#ffffff12!important;transform:none}.navtab.active{background:linear-gradient(100deg,#0879e4,#0560bd)!important;color:#fff!important;box-shadow:0 5px 14px #0065c64a!important}
+.nav-icon{width:25px;height:25px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;background:#ffffff12;color:#fff;font-size:20px;line-height:1;flex:none}
+.sidebar-foot{margin-top:auto;border:1px solid #ffffff1b;background:#ffffff0a;border-radius:12px;padding:15px 12px;display:grid;grid-template-columns:30px 1fr;column-gap:9px;align-items:center}.shield{grid-row:span 2;width:29px;height:29px;border-radius:9px;background:#0b9b68;color:#fff;display:grid;place-items:center;font-size:17px}.sidebar-foot strong{font-size:11px}.sidebar-foot small{font-size:9px;color:#9bb9dc;margin-top:4px}
+.projectbar{grid-template-columns:minmax(180px,1fr) auto;gap:12px;margin-bottom:18px}.project{border:1px solid #d3e2f5;border-radius:11px;padding:9px 14px;min-height:45px;box-shadow:0 3px 10px #153d6810}.project strong{font-size:11px}.project span{font-size:11px}.actions{gap:7px}button{font-size:11px;border-radius:9px;padding:10px 13px}.primary{background:linear-gradient(110deg,#0784e8,#0759bd)!important;border-color:#0872d0!important;box-shadow:0 5px 13px #075fba30!important}.primary:hover{background:linear-gradient(110deg,#0878d4,#064fa8)!important}
+.page-title{margin-bottom:15px}.page-title h2{font-size:19px!important}.page-title p{font-size:11px!important}
+.welcome-hero{min-height:310px;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 285px;align-items:center;gap:15px;padding:30px 34px;margin-bottom:17px;border:1px solid #d0e2f8;border-radius:20px;background:linear-gradient(115deg,#fff 0%,#f4f9ff 56%,#e5f1ff 100%);box-shadow:0 9px 24px #17467513}
+.hero-copy{position:relative;z-index:1}.eyebrow{display:inline-flex;background:#e5f2ff;color:#0866bd;border:1px solid #d1e7ff;border-radius:30px;padding:6px 11px;font-size:10px;font-weight:700}.hero-copy h2{font-size:31px!important;line-height:1.25;margin:15px 0 8px;color:#092f60!important;font-weight:800}.hero-copy p{font-size:14px!important;color:#49688f;line-height:1.8;margin:0 0 23px;max-width:650px}.hero-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.hero-actions button{font-size:11px;padding:12px 15px}.hero-primary{font-size:14px!important;padding:15px 24px!important;min-width:245px}.hero-primary span{margin-left:8px}.hero-secondary{background:#fff;border:1px solid #c6dbf4;color:#174879;box-shadow:0 3px 8px #17467510}.health-orbit{width:242px;height:242px;border-radius:50%;display:grid;place-items:center;justify-self:center;background:radial-gradient(circle,#fff 58%,#d7ebff 59%,#eaf5ff 69%,#b6d8ff 70%,#e8f4ff 75%);box-shadow:0 8px 22px #1764a51c;position:relative;z-index:1}.health-orbit:before{content:"";position:absolute;inset:10px;border-radius:50%;border:9px solid #0c83e6;opacity:.9}.health-inner{display:flex;flex-direction:column;align-items:center;gap:9px}.health-check{width:65px;height:65px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#16c76b,#07964c);color:white;font-size:39px;font-weight:700;box-shadow:0 6px 18px #08a85b4d}.health-inner strong{font-size:21px;color:#08633c}.health-inner small{font-size:11px;color:#6883a4}.hero-wave{position:absolute;width:600px;height:280px;border:1px solid #d7eaff;border-radius:50%;left:-200px;bottom:-220px;box-shadow:0 0 0 22px #eaf4ff80,0 0 0 45px #eaf4ff55;pointer-events:none}
+.metrics{gap:12px;margin-bottom:17px}.metric{min-height:76px!important;height:auto;padding:14px 17px!important;border-radius:13px;box-shadow:0 5px 14px #16436c10}.metric small{font-size:11px!important}.metric strong{font-size:26px!important}
+.dashboard-lower{display:grid;grid-template-columns:minmax(240px,.72fr) minmax(0,1.28fr);gap:14px;align-items:stretch}.panel{border:1px solid #d6e4f4;border-radius:15px;padding:17px;background:linear-gradient(145deg,#fff,#f9fcff);box-shadow:0 5px 16px #143e6810}.panel-head{margin-bottom:14px;padding-bottom:12px}.panel-head h3{font-size:14px!important}.panel-symbol{color:#075fb7;font-size:20px}.recent-panel{min-height:300px}.recent-placeholder{min-height:155px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.recent-icon{width:48px;height:48px;border-radius:15px;background:#e6f3ff;color:#0871ce;display:grid;place-items:center;font-size:25px;margin-bottom:11px}.recent-placeholder strong{font-size:13px;color:#163f6e}.recent-placeholder p{font-size:10px;color:#7b91aa;margin:7px 0}.safe-note{border-radius:9px;background:#eff9f4;color:#23734a;padding:10px;font-size:10px;text-align:center}.results-panel{min-width:0}.modules{gap:9px}.module{border:1px solid #dce8f5;border-radius:11px;padding:13px;background:#fff;min-height:83px;box-shadow:0 2px 7px #17395e08}.module h3{font-size:11px!important;margin-bottom:8px}.module p{font-size:10px!important;line-height:1.6!important}.pill{font-size:9px;padding:5px 9px}.findings{gap:10px}.finding{padding:14px;border-radius:11px}.finding h3{font-size:12px!important}.finding p{font-size:11px!important;line-height:1.65!important}.info-row{border-radius:10px;padding:13px}.empty{font-size:11px;padding:20px}
+footer{padding-top:22px}
+@media(max-width:1050px){.app-shell{grid-template-columns:minmax(0,1fr) 220px}.welcome-hero{grid-template-columns:minmax(0,1fr) 220px;padding:25px}.health-orbit{width:195px;height:195px}.hero-copy h2{font-size:25px!important}.hero-primary{min-width:200px}}
+@media(max-width:760px){.app-shell{display:flex;flex-direction:column}.sidebar{min-height:auto;padding:10px 12px;order:0}.side-brand,.side-caption,.sidebar-foot{display:none}.navtabs{flex-direction:row;overflow-x:auto;gap:5px}.navtab{width:auto;flex:0 0 auto;padding:10px!important}.nav-icon{display:none}.content{padding:14px}.welcome-hero{grid-template-columns:1fr;min-height:0;padding:22px}.health-orbit{width:150px;height:150px;grid-row:1}.health-orbit:before{inset:7px;border-width:6px}.health-check{width:48px;height:48px;font-size:28px}.health-inner strong{font-size:16px}.hero-copy h2{font-size:23px!important}.dashboard-lower{grid-template-columns:1fr}.projectbar{grid-template-columns:1fr}.actions{flex-wrap:wrap}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.appbar{padding:0 12px!important}.brand h1{font-size:15px!important}.brand p{display:none}.connection{display:none}.hero-actions button{flex:1}.hero-primary{min-width:100%}.metrics{gap:7px}.metric{padding:10px!important;min-height:62px!important}.metric strong{font-size:21px!important}}
+
+</style></head>
+<body>
+<header class="appbar">
+  <div class="brand"><img class="brand-logo" src="./assets/bazaar-doctor-logo.png" alt="Bazaar Doctor"><div><h1>Bazaar Doctor</h1><p>أداة تشخيص وصيانة نظام Bazaar</p></div></div>
+  <div class="top-status"><span class="version">v2.0</span><span class="connection"><i></i> أداة مستقلة</span></div>
+</header>
+<div class="app-shell">
+<aside class="sidebar">
+  <div class="side-caption">القائمة الرئيسية</div>
+  <nav class="navtabs" aria-label="التنقل الرئيسي">
+       <button class="navtab" data-page="scanPage"><span class="nav-icon">⌕</span>الفحص الشامل</button>
+    <button class="navtab" data-page="issuesPage"><span class="nav-icon">⚒</span>المشاكل والإصلاحات</button>
+    <button class="navtab" data-page="activityPage"><span class="nav-icon">☷</span>سجل العمليات</button>
+    <button class="navtab" data-page="databasePage"><span class="nav-icon">▤</span>قاعدة البيانات</button>
+    <button class="navtab" data-page="settingsPage"><span class="nav-icon">⚙</span>الإعدادات</button>
+  </nav>
+  <div class="sidebar-foot"><span class="shield">✓</span><strong>حماية بياناتك أولويتنا</strong><small>الفحوصات لا تعدّل بيانات Bazaar</small></div>
+</aside>
+<main class="content">
+  <section class="projectbar">
+    <div class="project"><strong id="selectedTargetLabel">البرنامج المثبت</strong><span id="projectPath">جارٍ البحث عن تثبيت Bazaar...</span></div>
+    <div class="actions"><button class="primary" id="scan">فحص البرنامج</button></div>
+  </section>
+  <section class="page active" id="scanPage">
+    <section class="welcome-hero">
+      <div class="hero-copy"><span class="eyebrow">مركز صيانة Bazaar</span><h2>مرحباً بك في <bdi>Bazaar Doctor</bdi></h2><p>افحص صحة نظام Bazaar، واكتشف المشاكل، وقم بإصلاحها بسهولة وأمان.</p>
+        <div class="hero-actions"><button class="primary hero-primary" id="autoRepair"><span>▶</span> بدء الفحص والإصلاح</button><button class="hero-secondary" id="scanAgain">⚡ فحص سريع</button><button class="hero-secondary" id="report">▤ تصدير تقرير</button><button class="hero-secondary" id="chooseInstalled">▱ تحديد المسار يدوياً</button></div>
+      </div>
+      <div class="health-orbit"><div class="health-inner"><div class="health-check">✓</div><strong>جاهز للفحص</strong><small>حالة النظام</small></div></div>
+      <div class="hero-wave"></div>
+    </section>
+    <div class="metrics">
+      <div class="metric red"><small>أخطاء حرجة</small><strong id="scanErrors">—</strong></div>
+      <div class="metric amber"><small>تحذيرات</small><strong id="scanWarnings">—</strong></div>
+      <div class="metric green"><small>مكونات سليمة</small><strong id="scanHealthy">—</strong></div>
+      <div class="metric blue"><small>إجمالي الفحوصات</small><strong id="scanTotal">—</strong></div>
+    </div>
+    <div class="dashboard-lower">
+      <section class="panel recent-panel"><div class="panel-head"><h3>آخر فحص</h3><span class="panel-symbol">◷</span></div><div class="recent-placeholder"><div class="recent-icon">✓</div><strong>جاهز لبدء التشخيص</strong><p>ستظهر تفاصيل آخر فحص هنا بعد اكتماله.</p></div><div class="safe-note"><span>♧</span> الفحص آمن ولا يغيّر بياناتك</div></section>
+      <section class="panel results-panel"><div class="panel-head"><h3>أبرز النتائج</h3><span class="panel-symbol">▥</span></div><div id="scanDetails" class="empty">لم يتم تنفيذ الفحص بعد.</div></section>
+    </div>
+  </section>
+
+  <section class="page" id="issuesPage">
+    <div class="page-title"><div><h2>المشاكل والإصلاحات</h2><p>راجع سبب كل مشكلة والإجراء المقترح قبل الموافقة على التنفيذ</p></div><span class="sub">لا يتم تنفيذ أي إجراء دون موافقتك</span></div>
+    <section class="panel"><div class="panel-head"><h3>المشاكل المكتشفة والإصلاحات المقترحة</h3><span class="sub" id="findingCount">0 مشكلة</span></div><div class="findings" id="findings"><div class="empty">ستظهر هنا نتائج الفحص والإصلاحات الممكنة.</div></div><p class="note">تنبيه: هذه النسخة مخصصة لصيانة البرنامج المثبّت عند العميل. لا تعدّل ملفات التطبيق أو قاعدة البيانات تلقائياً. أي إصلاح مستقبلي سيطلب موافقتك وينشئ نسخة احتياطية عند الحاجة.</p></section>
+  </section>
+
+  <section class="page" id="databasePage">
+    <div class="page-title"><div><h2>قاعدة البيانات</h2><p>اختبار اتصال قاعدة بيانات Bazaar المثبتة</p></div></div>
+    <div class="grid2">
+      <section class="panel"><div class="panel-head"><h3>فحص قاعدة البيانات الفعلي</h3><button class="primary" id="inspectDatabase">فحص الاتصال والبنية</button></div><p class="sub">يتصل بإعدادات Bazaar المحفوظة، وينفذ استعلامات قراءة فقط لفحص الاتصال والجداول والترحيلات والفهارس والقيود. لا يغيّر البيانات.</p><div id="dbResult" class="empty" style="margin-top:10px">اضغط «فحص الاتصال والبنية» لبدء الفحص الفعلي.</div><div id="dbDetails" class="info-list" style="margin-top:10px"></div></section>
+      <section class="panel">
+        <div class="panel-head"><h3>اختبار Firebase الكامل</h3><button class="primary" id="firebaseFullTest">اختبار Firebase الكامل</button></div>
+        <p class="sub">ينفذ الضغط مرة واحدة: مصادقة Google، ثم العثور على جهاز Bazaar النشط، ثم إرسال إشعار تجريبي واحد إليه. لا يطلب تأكيداً إضافياً ولا يعرض رمز الجهاز أو بيانات الاعتماد.</p>
+        <div id="firebaseTestResult" class="empty" style="margin-top:10px">لم يتم تنفيذ الاختبار بعد.</div>
+      </section>
+    </div>
+  </section>
+
+  <section class="page" id="activityPage">
+    <div class="page-title"><div><h2>سجل العمليات</h2><p>تسلسل زمني لعمليات الفحص والإصلاح خلال الجلسة</p></div><button class="secondary" id="clearLog">مسح السجل</button></div>
+    <section class="panel"><div id="log">Bazaar Doctor ready. جارٍ البحث تلقائياً عن النسخة المثبتة من Bazaar...</div></section>
+  </section>
+
+  <section class="page" id="settingsPage">
+    <div class="page-title"><div><h2>الإعدادات والحماية</h2><p>معلومات المشروع وحدود صلاحيات أداة الصيانة</p></div></div>
+    <section class="panel"><div class="panel-head"><h3>إعدادات الجلسة</h3></div><div class="info-list"><div class="info-row"><span>مجلد تثبيت Bazaar</span><span id="settingsProject">لم يتم الاختيار</span></div><div class="info-row"><span>وضع العمل</span><span>قراءة وتشخيص</span></div><div class="info-row"><span>التعديلات على ملفات تثبيت Bazaar</span><span>محظورة</span></div><div class="info-row"><span>تنفيذ الإصلاحات</span><span>يتطلب موافقة صريحة</span></div></div></section>
+  </section>
+  <footer>Bazaar Doctor — أداة مستقلة للتشخيص والصيانة</footer>
+</main>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let latestReport=null;
+function log(message){$('log').textContent+=`\n[${new Date().toLocaleTimeString()}] ${message}`;$('log').scrollTop=$('log').scrollHeight}
+function setBusy(button,busy){button.disabled=busy}
+function pill(text,kind=''){const s=document.createElement('span');s.className='pill '+kind;s.textContent=text;return s}
+function addModule(container,title,detail,ok,status){const el=document.createElement('article');el.className='module';const h=document.createElement('h3');h.textContent=title;const neutral=status==='info';h.append(pill(neutral?'معلومة':ok?'سليم':'يحتاج مراجعة',neutral?'':ok?'ok':'bad'));const p=document.createElement('p');p.textContent=detail;el.append(h,p);container.append(el)}
+function render(report){
+ latestReport=report;
+ const health=document.querySelector('.health-inner'); if(health){const hasErrors=Number(report.summary.errors||0)>0;health.querySelector('strong').textContent=hasErrors?'يحتاج إلى مراجعة':'النظام سليم';health.querySelector('small').textContent='نتيجة آخر فحص';health.querySelector('.health-check').textContent=hasErrors?'!':'✓';}
+ const recent=document.querySelector('.recent-placeholder'); if(recent){recent.querySelector('strong').textContent='اكتمل الفحص';recent.querySelector('p').textContent=`${report.summary.errors||0} أخطاء · ${report.summary.warnings||0} تحذيرات · ${new Date().toLocaleString('ar')}`;}
+ $('scanErrors').textContent=report.summary.errors;
+ $('scanWarnings').textContent=report.summary.warnings;
+ $('scanHealthy').textContent=report.files.filter(x=>x.exists).length;
+ $('settingsProject').textContent=$('projectPath').textContent;
+ const moduleData=report.mode==='installed' ? [
+  ['تشغيل Bazaar',report.installed.exePath?`تم العثور على ملف التشغيل: ${report.installed.exeName||'ملف Bazaar'}`:'لم يتم العثور على ملف التشغيل',!!report.installed.exePath],
+  ['ملفات التطبيق',!report.installed.asarExists?'حزمة التطبيق غير موجودة':report.installed.asarValid?'حزمة التطبيق موجودة وبنيتها قابلة للقراءة':`تحتاج الحزمة إلى فحص: ${report.installed.asarError||report.installed.asarStatus||'خطأ غير معروف'}`,!!report.installed.asarValid],
+  ['تكامل الإشعارات',report.firebase ? (report.firebase.credential.valid && report.firebase.sdk.present && report.firebase.notificationModule.present?'مكونات Firebase الأساسية موجودة؛ الاتصال الفعلي يُختبر بزر Firebase':'توجد مكونات Firebase تحتاج مراجعة') : 'لم تتوفر معلومات Firebase',!!(report.firebase?.credential.valid && report.firebase?.sdk.present && report.firebase?.notificationModule.present)],
+  ['واجهة API',report.api?.ok?`تستجيب على 127.0.0.1:8787 (HTTP ${report.api.status})`:`لا تستجيب على 127.0.0.1:8787 (${report.api?.error||'لا توجد استجابة'})`,!!report.api?.ok && report.api.status===200],
+  ['PostgreSQL',`${report.database?.port?.ok?'المنفذ 5432 يستجيب':'المنفذ 5432 لا يستجيب'}؛ ${report.database?.services?.length?report.database.services.map(s=>`${s.name}: ${s.status}`).join('، '):'لم تُكتشف خدمة PostgreSQL باسم معروف'}`,!!report.database?.port?.ok || !!report.database?.services?.some(s=>s.status==='Running')],
+  ['سجلات التشغيل',report.logs?.length?`تم العثور على ${report.logs.length} ملف سجل`:'لم يتم العثور على ملفات سجلات في المسارات المفحوصة؛ هذه معلومة فقط وليست عطلاً',!!report.logs?.length,'info'],
+
+  ['النسخ الاحتياطية',report.backups?.length?`${report.backups.reduce((n,b)=>n+(b.fileCount||0),0)} ملف في مجلدات النسخ المعروفة`:'لم يتم العثور على مجلد نسخ معروف',!!report.backups?.length],
+
+  ['رابط الهاتف (remote.json)',
+   report.mobileRemote?.remoteJson?.detail || 'لم تتوفر معلومات الفحص',
+   !!report.mobileRemote?.remoteJson?.ok,
+   report.mobileRemote?.remoteJson?.urlAvailable === false ? 'info' :
+   report.mobileRemote?.remoteJson?.ok ? '' : 'warn'],
+
+  ['DNS لنطاق الهاتف',
+   report.mobileRemote?.dns?.detail || 'لم يتم العثور على رابط لفحص DNS',
+   !!report.mobileRemote?.dns?.ok,
+   !report.mobileRemote?.dns?.available ? 'info' :
+   report.mobileRemote?.dns?.ok ? '' : 'warn'],
+
+  ['API عبر النفق الخارجي',
+   report.mobileRemote?.externalApi?.detail || 'لم يتم العثور على رابط لاختبار API الخارجي',
+   !!report.mobileRemote?.externalApi?.ok,
+   !report.mobileRemote?.externalApi?.available ? 'info' :
+   report.mobileRemote?.externalApi?.ok ? '' : 'warn']
+ ] : [];
+
+ $('scanTotal').textContent=moduleData.length;
+ const scanDetails=$('scanDetails');
+ scanDetails.replaceChildren();
+ const scanGrid=document.createElement('div');
+ scanGrid.className='modules';
+ 
+ const add=(container,title,detail,ok,status)=>{
+  const el=document.createElement('article');el.className='module';
+  const h=document.createElement('h3');h.textContent=title;
+  const neutral=status==='info';
+  const warning=status==='warn';
+  h.append(pill(
+   neutral?'معلومة':warning?'تحذير':ok?'سليم':'يحتاج مراجعة',
+   neutral?'':warning?'warn':ok?'ok':'bad'
+  ));
+  const p=document.createElement('p');p.textContent=detail;
+  el.append(h,p);container.append(el);
+ };
+
+ moduleData.forEach(d=>add(scanGrid,...d));
+ scanDetails.append(scanGrid);
+ if(report.mode==='installed') $('dbResult').textContent='استخدم «فحص الاتصال والبنية» للتحقق من قاعدة البيانات عبر إعدادات Bazaar المحفوظة.';
+ const f=$('findings');
+ f.replaceChildren();
+ $('findingCount').textContent=report.findings.length+' مشكلة';
+ if(!report.findings.length){
+  const e=document.createElement('div');e.className='empty';
+  e.textContent='لم يتم اكتشاف مشاكل ضمن الفحوصات الحالية.';
+  f.append(e);
+ }
+ report.findings.forEach(item=>{
+  const card=document.createElement('article');card.className='finding '+item.severity;
+  const head=document.createElement('div');head.className='finding-head';
+  const h=document.createElement('h3');h.textContent=item.title;
+  const severity=item.severity==='error'?'خطأ':item.severity==='warning'?'تحذير':'معلومة';
+  head.append(h,pill(severity,item.severity==='error'?'bad':item.severity==='warning'?'warn':''));
+  const detail=document.createElement('p');detail.textContent=item.detail;
+  const rec=document.createElement('p');rec.className='recommend';rec.textContent='المقترح: '+item.recommendation;
+  card.append(head,detail,rec);
+  if(item.repair){
+   const row=document.createElement('div');row.className='finding-actions';
+   const b=document.createElement('button');b.className='success';
+   b.textContent=item.repair==='start-api'?'تشغيل خادم API':'تشغيل PostgreSQL';
+   b.addEventListener('click',()=>repair(item.repair,item.title));
+   row.append(b);card.append(row);
+  }
+  f.append(card);
+ });
+}
+function renderDatabaseInspection(result){
+ const box=$('dbResult'); const details=$('dbDetails'); details.replaceChildren();
+ if(!result?.ok){
+  box.className='empty';box.textContent=result?.message||'تعذر فحص قاعدة البيانات.';
+  const diagnosticRows=[['مرحلة الفشل',result?.stage],['رمز الخطأ',result?.code],['نوع الخطأ',result?.errorName],['التفاصيل التقنية',result?.diagnostic]];
+  for(const [label,value] of diagnosticRows){if(value){const row=document.createElement('div');row.className='info-row';const a=document.createElement('span');a.textContent=label;const b=document.createElement('span');b.textContent=String(value);row.append(a,b);details.append(row)}}
+  return;
+ }
+ box.className='empty';box.textContent=`نجح الاتصال بقاعدة البيانات ${result.identity.database} على ${result.identity.serverAddress||'الخادم المحلي'}:${result.identity.serverPort||''}. تم الفحص بوضع القراءة فقط.`;
+ const schema=result.schema||{};
+ const rows=[
+  ['قاعدة البيانات',result.identity.database],['مستخدم الاتصال',result.identity.username],['إصدار PostgreSQL',result.identity.serverVersion],
+  ['الجداول الموجودة في public',`${schema.tableCount}`],
+  ['الجداول المعرفة في ملفات الترحيل',schema.expectedTablesReadable?`${schema.expectedTableCount} (من ${schema.migrationFilesCount} ملف ترحيل)`:'تعذر قراءة ملفات الترحيل — لا يمكن المقارنة'],
+  ['الجداول المتوقعة المفقودة',!schema.expectedTablesReadable?'لم يتم الفحص':schema.missingTables?.length?schema.missingTables.join('، '):'لا توجد جداول مفقودة وفق ملفات الترحيل المقروءة'],
+  ['جداول إضافية غير معرفة في الترحيلات',schema.expectedTablesReadable?(schema.unexpectedTables?.length?schema.unexpectedTables.join('، '):'لا توجد'):'لم يتم الفحص'],
+  ['جدول تتبع الترحيلات',schema.migrationTrackingPresent?'موجود':'غير موجود'],
+  ['الترحيلات المسجلة',schema.migrationTrackingReadable?`${schema.appliedMigrationCount} إجمالاً؛ ${schema.comparableAppliedMigrationCount} ترحيل قابل للمقارنة من ${schema.expectedMigrationCount}`:'تعذرت قراءة سجل الترحيلات'],
+  ['ترحيلات غير مسجلة',!schema.migrationTrackingReadable?'لم يتم التحقق':schema.pendingMigrations?.length?schema.pendingMigrations.map(item=>`${item.version} (${item.file})`).join('، '):'لا توجد وفق سجل الترحيلات'],
+  ['ترحيلات مسجلة بلا ملف مطابق',!schema.migrationTrackingReadable?'لم يتم التحقق':schema.unknownAppliedMigrations?.length?schema.unknownAppliedMigrations.map(item=>item.rawVersion).join('، '):'لا توجد'],
+  ['إصدارات ترحيل مكررة في السجل',schema.duplicateAppliedMigrations?.length?schema.duplicateAppliedMigrations.map(item=>`${item.version} (${item.count} مرات)`).join('، '):'لا توجد'],
+  ['إصدارات مكررة في ملفات الترحيل',schema.duplicateExpectedVersions?.length?schema.duplicateExpectedVersions.map(item=>`${item.version}: ${item.file}`).join('، '):'لا توجد'],
+  ['ملفات الترحيل المتوقعة',schema.expectedMigrationEntries?.length?schema.expectedMigrationEntries.map(item=>`${item.version} — ${item.file}`).join(' | '):'لم يتم العثور عليها'],
+  ['إصدارات الترحيل المسجلة',schema.appliedMigrationEntries?.length?schema.appliedMigrationEntries.map(item=>item.rawVersion).join('، '):'لا توجد سجلات'],
+  ['ترحيلات تاريخية معروفة',schema.historicalAppliedMigrations?.length?schema.historicalAppliedMigrations.map(item=>`${item.rawVersion} (معروف تاريخياً — لا يتطلب إصلاحاً)`).join('، '):'لا توجد'],
+  ['اتساق سجل الترحيلات',schema.migrationCountConsistent?'متطابق تماماً':!schema.migrationTrackingReadable?'غير قابل للتحقق':`غير متطابق: ${schema.pendingMigrations.length} غير مسجل، ${schema.unknownAppliedMigrations.length} بلا ملف مطابق، ${schema.duplicateAppliedMigrations.length} مكرر`],
+  ['قيود غير متحقق منها',schema.unvalidatedConstraints?.length?schema.unvalidatedConstraints.map(x=>`${x.table_name}.${x.name}`).join('، '):'لا توجد'],
+  ['فهارس غير صالحة',schema.invalidIndexes?.length?schema.invalidIndexes.map(x=>`${x.table_name}.${x.name}`).join('، '):'لا توجد'],
+  ['حماية الفحص','قراءة فقط — لم يتم تعديل قاعدة البيانات']
+ ];
+ for(const [label,value] of rows){const row=document.createElement('div');row.className='info-row';const a=document.createElement('span');a.textContent=label;const b=document.createElement('span');b.textContent=value;row.append(a,b);details.append(row)}
+ log('اكتمل فحص قاعدة البيانات الفعلي بوضع القراءة فقط.');
+}
+async function runDatabaseInspection(){
+ const button=$('inspectDatabase');button.disabled=true;button.textContent='جارٍ الفحص...';
+ $('dbResult').textContent='جارٍ الاتصال بقاعدة بيانات Bazaar وفحص بنيتها بوضع القراءة فقط...';$('dbDetails').replaceChildren();
+ try{const result=await window.doctor.inspectDatabase();renderDatabaseInspection(result);if(!result.ok)log('فشل فحص قاعدة البيانات: '+(result.message||result.code||'خطأ غير معروف'));}
+ catch(error){$('dbResult').textContent='تعذر تنفيذ فحص قاعدة البيانات: '+error.message;log('خطأ فحص قاعدة البيانات: '+error.message)}
+ finally{button.disabled=false;button.textContent='فحص الاتصال والبنية'}
+}
+async function scan(){
+ setBusy($('scan'),true);log('فحص النسخة المثبتة من Bazaar...');
+ try{const r=await window.doctor.runDiagnostics();render(r);log(`اكتمل الفحص: ${r.summary.errors} أخطاء، ${r.summary.warnings} تحذيرات، ${r.summary.info} معلومات.`)}
+ catch(e){log('فشل الفحص: '+e.message);alert(e.message)}
+ finally{setBusy($('scan'),false)}
+}
+async function runAutoRepair(){
+ const button=$('autoRepair'), scanButton=$('scanAgain');
+ setBusy(button,true);setBusy(scanButton,true);
+ log('بدأ الفحص والإصلاح التلقائي الآمن...');
+ try{
+  const result=await window.doctor.autoRepair();
+  render(result.report);
+  if(result.actions.length){
+   result.actions.forEach(a=>log(`${a.ok?'نجح الإصلاح':'تعذر الإصلاح'}: ${a.message}`));
+   alert(result.actions.map(a=>a.message).join('\n'));
+  }else{
+   log('لم يوجد إجراء تلقائي آمن يمكن تنفيذه. تم إكمال التشخيص دون تغيير النظام.');
+   alert('اكتمل الفحص. لم يتم العثور على إصلاح تلقائي آمن يمكن تنفيذه؛ راجع نتائج الفحص والتوصيات.');
+  }
+  showPage('scanPage');
+ }catch(e){
+  log('تعذر إكمال الفحص والإصلاح: '+e.message);
+  alert('تعذر إكمال الفحص والإصلاح: '+e.message);
+ }finally{
+  setBusy(button,false);setBusy(scanButton,false);
+ }
+}
+async function repair(action,title){
+ const label=action==='start-api'?'تشغيل خادم API':'تشغيل خدمة PostgreSQL المثبتة';
+ if(!confirm(`هل توافق على تنفيذ الإجراء التالي؟\n\n${title}\n${label}\n\nلن يتم تعديل ملفات التثبيت أو قاعدة البيانات.`))return;
+ log('طلب تنفيذ: '+label);
+ try{const r=await window.doctor.repair(action);log(r.message);alert(r.message);await scan()}
+ catch(e){log('تعذر تنفيذ الإجراء: '+e.message);alert(e.message)}
+}
+
+document.querySelectorAll('.navtab').forEach(button=>button.addEventListener('click',()=>showPage(button.dataset.page)));
+document.querySelectorAll('[data-goto]').forEach(button=>button.addEventListener('click',()=>showPage(button.dataset.goto)));
+function showPage(id){
+ document.querySelectorAll('.page').forEach(page=>page.classList.toggle('active',page.id===id));
+ document.querySelectorAll('.navtab').forEach(tab=>tab.classList.toggle('active',tab.dataset.page===id));
+}
+$('scanAgain').addEventListener('click',scan);
+$('autoRepair').addEventListener('click',runAutoRepair);
+$('inspectDatabase').addEventListener('click',runDatabaseInspection);
+
+$('firebaseFullTest').addEventListener('click', async () => {
+ const button=$('firebaseFullTest'), result=$('firebaseTestResult');
+ button.disabled=true; button.textContent='جارٍ اختبار Firebase وإرسال الإشعار...';
+ result.textContent='جارٍ التحقق من حساب الخدمة وقاعدة البيانات ثم إرسال إشعار واحد إلى الجهاز النشط...';
+ log('بدء اختبار Firebase الكامل: مصادقة Google ثم إرسال إشعار تجريبي واحد.');
+ try {
+  const r=await window.doctor.testFirebaseFull();
+  result.textContent=(r?.message || 'اكتمل الاختبار.')+(r?.messageId ? '\nمعرّف الرسالة: '+r.messageId : '');
+  result.className='empty';
+  log(result.textContent);
+ } catch(error) {
+  result.textContent=error?.message || String(error);
+  result.className='empty';
+  log('فشل اختبار Firebase الكامل: '+result.textContent);
+ } finally {
+  button.disabled=false; button.textContent='إعادة اختبار Firebase الكامل';
+ }
+});
+
+
+$('chooseInstalled').addEventListener('click',async()=>{
+ const button=$('chooseInstalled');
+ button.disabled=true;
+ try{
+  const r=await window.doctor.chooseInstalled();
+  if(!r.ok){if(!r.canceled)alert(r.error||'تعذر اختيار مجلد التثبيت');return}
+  $('projectPath').textContent=r.installRoot;
+  $('selectedTargetLabel').textContent='النسخة المثبتة من Bazaar';
+  $('settingsProject').textContent=r.installRoot;
+  log('تم تحديد النسخة المثبتة: '+r.installRoot);
+  await scan();
+ }catch(e){alert('تعذر تحديد مسار Bazaar: '+(e?.message||e));log('خطأ اختيار المسار: '+(e?.message||e));}
+ finally{button.disabled=false;}
+});
+
+$('scan').addEventListener('click',scan);
+$('report').addEventListener('click',async()=>{try{const r=await window.doctor.exportReport();if(r.ok)log('تم حفظ التقرير: '+r.filePath)}catch(e){alert(e.message)}});
+$('clearLog').addEventListener('click',()=>$('log').textContent='تم مسح العرض.');
+(async()=>{
+ const discoveryTimeout = new Promise((_, reject) => setTimeout(() => reject(new Error('انتهت مهلة البحث عن تثبيت Bazaar. يمكنك تحديد المسار يدوياً.')), 18000));
+ try{
+  const p=await window.doctor.getProject();
+  if(p.installedValid){
+   $('projectPath').textContent=p.installRoot;
+   $('selectedTargetLabel').textContent='النسخة المثبتة من Bazaar';
+   $('settingsProject').textContent=p.installRoot;
+   log('تم التعرف على تثبيت Bazaar المحفوظ.');
+   await scan();
+   return;
+  }
+  const d=await Promise.race([window.doctor.discoverInstalled(), discoveryTimeout]);
+  if(d.candidates && d.candidates.length===1){
+   const r=await window.doctor.chooseInstalledPath(d.candidates[0].path);
+   $('projectPath').textContent=d.candidates[0].path;
+   $('selectedTargetLabel').textContent='تم اكتشاف النسخة المثبتة';
+   $('settingsProject').textContent=d.candidates[0].path;
+   log('تم العثور تلقائياً على Bazaar.');
+   if(r?.ok) await scan();
+   else log('حدد المسار المكتشف يدوياً لإكمال الفحص.');
+  }else if(d.candidates && d.candidates.length>1){
+   log('تم العثور على أكثر من نسخة من Bazaar. اختر النسخة المطلوبة من زر تحديد المسار يدوياً.');
+   $('projectPath').textContent=`تم العثور على ${d.candidates.length} نسخ`;
+  }else{
+   log('لم يتم العثور على تثبيت تلقائياً. استخدم تحديد المسار يدوياً.');
+   $('projectPath').textContent='لم يتم العثور على تثبيت — حدد المسار يدوياً';
+  }
+ }catch(e){log('تعذر اكتشاف النسخة المثبتة: '+e.message);$('projectPath').textContent='تعذر الاكتشاف — يمكنك تحديد المسار يدوياً';$('chooseInstalled').disabled=false}
+})();
+</script></body></html>
